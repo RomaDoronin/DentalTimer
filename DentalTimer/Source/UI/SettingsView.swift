@@ -8,6 +8,7 @@ import SwiftUI
 struct SettingsView: View {
     @ObservedObject var settings: SettingsStore
     @State private var editMode: EditMode = .active
+    @State private var isShowingAbout = false
 
     var body: some View {
         List {
@@ -51,10 +52,74 @@ struct SettingsView: View {
                     Label("Reset to default", systemImage: "arrow.counterclockwise")
                 }
             }
+
+            Section {
+                // A button with a sheet is used instead of a NavigationLink,
+                // because the list stays in edit mode and links don't respond to taps there.
+                Button {
+                    isShowingAbout = true
+                } label: {
+                    Label("About the app", systemImage: "info.circle")
+                }
+            }
         }
         .navigationTitle("Settings")
         .navigationBarTitleDisplayMode(.inline)
         .environment(\.editMode, $editMode)
+        .sheet(isPresented: $isShowingAbout) {
+            AboutView()
+        }
+    }
+}
+
+private struct AboutView: View {
+    @Environment(\.dismiss) private var dismiss
+
+    private var appName: String {
+        Bundle.main.object(forInfoDictionaryKey: "CFBundleDisplayName") as? String
+            ?? Bundle.main.object(forInfoDictionaryKey: "CFBundleName") as? String
+            ?? "DentalTimer"
+    }
+
+    private var appVersion: String {
+        Bundle.main.object(forInfoDictionaryKey: "CFBundleShortVersionString") as? String ?? "—"
+    }
+
+    private var buildNumber: String {
+        Bundle.main.object(forInfoDictionaryKey: "CFBundleVersion") as? String ?? "—"
+    }
+
+    var body: some View {
+        NavigationStack {
+            List {
+                Section {
+                    VStack(spacing: 8) {
+                        Image(systemName: "timer")
+                            .font(.system(size: 56))
+                            .foregroundStyle(Color.accentColor)
+                        Text(appName)
+                            .font(.title2.weight(.semibold))
+                    }
+                    .frame(maxWidth: .infinity)
+                    .padding(.vertical, 12)
+                    .listRowBackground(Color.clear)
+                }
+
+                Section {
+                    LabeledContent("Version", value: appVersion)
+                    LabeledContent("Build", value: buildNumber)
+                }
+            }
+            .navigationTitle("About the app")
+            .navigationBarTitleDisplayMode(.inline)
+            .toolbar {
+                ToolbarItem(placement: .confirmationAction) {
+                    Button("Done") {
+                        dismiss()
+                    }
+                }
+            }
+        }
     }
 }
 

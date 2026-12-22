@@ -25,7 +25,21 @@ struct ContentView: View {
                 Spacer()
 
                 Button {
-                    showTimer = true
+//                    showTimer = true
+                    Task {
+                        let url = URL(string: "bank100000000111://qr.nspk.ru/BD1P10454UH16E709H5Q9ESKP5GNN9QK")!
+//                        if UIApplication.shared.canOpenURL(url) {
+//                            print("[RD_LOG]:\(#function):\(#line): canOpenURL - true")
+//                            UIApplication.shared.open(url) { <#Bool#> in
+//                                <#code#>
+//                            }
+
+                        let result = await UIApplication.shared.open(url)
+                        print("[RD_LOG]:\(#function):\(#line): result:", result ? "true" : "false")
+//                        } else {
+//                            print("[RD_LOG]:\(#function):\(#line): canOpenURL - false")
+//                        }
+                    }
                 } label: {
                     Text("Start")
                         .font(.system(size: 42, weight: .bold, design: .rounded))
